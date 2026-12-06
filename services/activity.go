@@ -131,6 +131,7 @@ func (s *ActivityService) getChartPastYear(user *models.User, darkTheme, hideAtt
 		fmt.Sprintf("text { font-family: 'Source Sans 3', Roboto, Helvetica, Arial, sans-serif; font-size: 0.9rem; font-weight: 500; fill: %s; }", colorText),
 		fmt.Sprintf("rect { fill-opacity: 1; rx: 3px; ry: 3px; }"),
 		fmt.Sprintf("rect:hover { filter: brightness(0.9) }"),
+		fmt.Sprintf("a rect { cursor: pointer; }"),
 	)
 
 	canvas.Text(0, 15, fmt.Sprintf("%s to %s", helpers.FormatDateHuman(summaries[0].FromTime.T()), helpers.FormatDateHuman(summaries[len(summaries)-1].ToTime.T())))
@@ -139,10 +140,12 @@ func (s *ActivityService) getChartPastYear(user *models.User, darkTheme, hideAtt
 		total := s.TotalTime()
 		fillColor := utils.RGBAToHex(utils.FadeColors(colorRGBAMin, colorRGBAMax, float64(total)/float64(maxTotal)))
 
+		canvas.Link(daySummaryURL(s.config.Server.BasePath, s.FromTime.T()), "")
 		canvas.Group()
 		canvas.Title(fmt.Sprintf("%s on %s", helpers.FmtWakatimeDuration(total), helpers.FormatDateHuman(s.FromTime.T())))
 		canvas.Rect(float64(i/gridRows)*(cellWidth+cellSpacing), 25+float64((i%gridRows)*(cellHeight+cellSpacing)), cellWidth, cellHeight, fmt.Sprintf("fill: %s", fillColor))
 		canvas.Gend()
+		canvas.LinkEnd()
 	}
 
 	if !hideAttribution {
